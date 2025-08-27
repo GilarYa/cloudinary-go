@@ -1,0 +1,925 @@
+{{define "dashboard-content"}}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">
+            <i class="fas fa-cloud"></i> Cloudinary App
+        </a>
+        <div class="navbar-nav ms-auto">
+            <span class="navbar-text me-3">
+                Welcome, {{.user.Username}}!
+            </span>
+            <a class="btn btn-outline-light btn-sm" href="/logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-tools"></i> Tools</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="#upload" class="list-group-item list-group-item-action active" data-tab="upload">
+                        <i class="fas fa-upload"></i> Upload Media
+                    </a>
+                    <a href="#gallery" class="list-group-item list-group-item-action" data-tab="gallery">
+                        <i class="fas fa-images"></i> Media Gallery
+                    </a>
+                    <a href="#transform" class="list-group-item list-group-item-action" data-tab="transform">
+                        <i class="fas fa-magic"></i> Transform Images
+                    </a>
+                    <a href="#manage" class="list-group-item list-group-item-action" data-tab="manage">
+                        <i class="fas fa-cog"></i> Manage Assets
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div id="alert-container"></div>
+
+            <!-- Upload Tab -->
+            <div id="upload-tab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-upload"></i> Upload Media</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6><i class="fas fa-image"></i> Upload Image</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="imageForm" enctype="multipart/form-data">
+                                            <div class="mb-3">
+                                                <label for="imageFile" class="form-label">Choose Image</label>
+                                                <input type="file" class="form-control" id="imageFile" name="image" accept="image/*" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="imageFolder" class="form-label">Folder (optional)</label>
+                                                <input type="text" class="form-control" id="imageFolder" name="folder" placeholder="e.g., products, avatars">
+                                            </div>
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <span class="spinner-border spinner-border-sm d-none" id="imageSpinner"></span>
+                                                <i class="fas fa-upload"></i> Upload Image
+                                            </button>
+                                        </form>
+                                        <div id="imageResult" class="mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6><i class="fas fa-video"></i> Upload Video</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="videoForm" enctype="multipart/form-data">
+                                            <div class="mb-3">
+                                                <label for="videoFile" class="form-label">Choose Video</label>
+                                                <input type="file" class="form-control" id="videoFile" name="video" accept="video/*" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="videoFolder" class="form-label">Folder (optional)</label>
+                                                <input type="text" class="form-control" id="videoFolder" name="folder" placeholder="e.g., tutorials, demos">
+                                            </div>
+                                            <button type="submit" class="btn btn-success w-100">
+                                                <span class="spinner-border spinner-border-sm d-none" id="videoSpinner"></span>
+                                                <i class="fas fa-upload"></i> Upload Video
+                                            </button>
+                                        </form>
+                                        <div id="videoResult" class="mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6><i class="fas fa-list"></i> Upload Results</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="uploadResults">
+                                            <p class="text-muted text-center">Upload files to see results here...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gallery Tab -->
+            <div id="gallery-tab" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-images"></i> Media Gallery</h5>
+                        <div>
+                            <select class="form-select form-select-sm" id="resourceTypeFilter">
+                                <option value="image">Images</option>
+                                <option value="video">Videos</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="galleryContent">
+                            <div class="text-center">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Loading assets...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transform Tab -->
+            <div id="transform-tab" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-magic"></i> Transform Images</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="transformPublicId" class="form-label">Public ID</label>
+                                    <input type="text" class="form-control" id="transformPublicId" placeholder="Enter public ID">
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="transformWidth" class="form-label">Width</label>
+                                            <input type="number" class="form-control" id="transformWidth" placeholder="e.g., 300">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="transformHeight" class="form-label">Height</label>
+                                            <input type="number" class="form-control" id="transformHeight" placeholder="e.g., 200">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="transformCrop" class="form-label">Crop Mode</label>
+                                    <select class="form-select" id="transformCrop">
+                                        <option value="">No crop</option>
+                                        <option value="fill">Fill</option>
+                                        <option value="fit">Fit</option>
+                                        <option value="scale">Scale</option>
+                                        <option value="crop">Crop</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="transformQuality" class="form-label">Quality</label>
+                                    <select class="form-select" id="transformQuality">
+                                        <option value="">Auto</option>
+                                        <option value="auto:low">Low</option>
+                                        <option value="auto:good">Good</option>
+                                        <option value="auto:best">Best</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="transformEffect" class="form-label">Effect</label>
+                                    <select class="form-select" id="transformEffect">
+                                        <option value="">No effect</option>
+                                        <option value="grayscale">Grayscale</option>
+                                        <option value="sepia">Sepia</option>
+                                        <option value="blur:300">Blur</option>
+                                        <option value="sharpen">Sharpen</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary w-100" id="transformBtn">
+                                    <span class="spinner-border spinner-border-sm d-none" id="transformSpinner"></span>
+                                    Generate Transformed URL
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <div id="transformResult" style="display: none;">
+                                    <h6>Transformed Image</h6>
+                                    <div class="mb-3">
+                                        <img id="transformedImage" class="image-preview" alt="Transformed image">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="transformedUrl" class="form-label">Transformed URL</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="transformedUrl" readonly>
+                                            <button class="btn btn-outline-secondary" onclick="copyToClipboard('#transformedUrl')">
+                                                <i class="fas fa-copy"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Tab -->
+            <div id="manage-tab" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cog"></i> Manage Assets</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Get Asset Information</h6>
+                                <div class="mb-3">
+                                    <label for="infoPublicId" class="form-label">Public ID</label>
+                                    <input type="text" class="form-control" id="infoPublicId" placeholder="Enter public ID">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="infoResourceType" class="form-label">Resource Type</label>
+                                    <select class="form-select" id="infoResourceType">
+                                        <option value="image">Image</option>
+                                        <option value="video">Video</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-info w-100" id="getInfoBtn">
+                                    <span class="spinner-border spinner-border-sm d-none" id="infoSpinner"></span>
+                                    Get Asset Info
+                                </button>
+                                <div id="assetInfo" class="mt-3" style="display: none;">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <pre id="assetInfoContent"></pre>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Delete Asset</h6>
+                                <div class="mb-3">
+                                    <label for="deletePublicId" class="form-label">Public ID</label>
+                                    <input type="text" class="form-control" id="deletePublicId" placeholder="Enter public ID">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="deleteResourceType" class="form-label">Resource Type</label>
+                                    <select class="form-select" id="deleteResourceType">
+                                        <option value="image">Image</option>
+                                        <option value="video">Video</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-danger w-100" id="deleteBtn">
+                                    <span class="spinner-border spinner-border-sm d-none" id="deleteSpinner"></span>
+                                    Delete Asset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
+
+{{define "dashboard-scripts"}}
+<script>
+$(document).ready(function() {
+    // Tab switching
+    $('.list-group-item[data-tab]').on('click', function(e) {
+        e.preventDefault();
+        const tab = $(this).data('tab');
+
+        // Update active tab
+        $('.list-group-item').removeClass('active');
+        $(this).addClass('active');
+
+        // Show/hide content
+        $('.tab-content').hide();
+        $(`#${tab}-tab`).show();
+
+        // Load gallery if gallery tab is selected
+        if (tab === 'gallery') {
+            loadGallery();
+        }
+    });
+
+    // Load gallery on page load
+    loadGallery();
+
+    // Resource type filter
+    $('#resourceTypeFilter').on('change', function() {
+        loadGallery();
+    });
+
+    // Image upload form
+    $('#imageForm').on('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData();
+        const fileInput = $('#imageFile')[0];
+        const folder = $('#imageFolder').val();
+
+        if (fileInput.files.length === 0) {
+            showAlert('Please select an image file', 'danger');
+            return;
+        }
+
+        formData.append('image', fileInput.files[0]);
+        if (folder) {
+            formData.append('folder', folder);
+        }
+
+        const spinner = $('#imageSpinner');
+        spinner.removeClass('d-none');
+
+        $.ajax({
+            url: '/api/cloudinary/upload-image',
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                $('#imageResult').html(`
+                    <div class="alert alert-success">
+                        <strong>Success!</strong> Image uploaded successfully!<br>
+                        <strong>URL:</strong> <a href="${response.data.secure_url}" target="_blank">${response.data.secure_url}</a>
+                    </div>
+                `);
+
+                $('#uploadResults').prepend(`
+                    <div class="mb-3 p-3 border rounded">
+                        <strong>Image:</strong> ${response.data.public_id}<br>
+                        <img src="${response.data.secure_url}" style="max-width: 200px; max-height: 150px;" class="img-thumbnail mt-2">
+                    </div>
+                `);
+
+                // Reset form
+                $('#imageForm')[0].reset();
+
+                // Reload gallery if visible
+                if ($('#gallery-tab').is(':visible')) {
+                    loadGallery();
+                }
+            },
+            error: function(xhr) {
+                const error = xhr.responseJSON?.error || 'Upload failed';
+                $('#imageResult').html(`
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error}
+                    </div>
+                `);
+            },
+            complete: function() {
+                spinner.addClass('d-none');
+            }
+        });
+    });
+
+    // Video upload form
+    $('#videoForm').on('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData();
+        const fileInput = $('#videoFile')[0];
+        const folder = $('#videoFolder').val();
+
+        if (fileInput.files.length === 0) {
+            showAlert('Please select a video file', 'danger');
+            return;
+        }
+
+        formData.append('video', fileInput.files[0]);
+        if (folder) {
+            formData.append('folder', folder);
+        }
+
+        const spinner = $('#videoSpinner');
+        spinner.removeClass('d-none');
+
+        $.ajax({
+            url: '/api/cloudinary/upload-video',
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                $('#videoResult').html(`
+                    <div class="alert alert-success">
+                        <strong>Success!</strong> Video uploaded successfully!<br>
+                        <strong>URL:</strong> <a href="${response.data.secure_url}" target="_blank">${response.data.secure_url}</a>
+                    </div>
+                `);
+
+                $('#uploadResults').prepend(`
+                    <div class="mb-3 p-3 border rounded">
+                        <strong>Video:</strong> ${response.data.public_id}<br>
+                        <video src="${response.data.secure_url}" style="max-width: 200px; max-height: 150px;" class="img-thumbnail mt-2" controls></video>
+                    </div>
+                `);
+
+                // Reset form
+                $('#videoForm')[0].reset();
+
+                // Reload gallery if visible
+                if ($('#gallery-tab').is(':visible')) {
+                    loadGallery();
+                }
+            },
+            error: function(xhr) {
+                const error = xhr.responseJSON?.error || 'Upload failed';
+                $('#videoResult').html(`
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error}
+                    </div>
+                `);
+            },
+            complete: function() {
+                spinner.addClass('d-none');
+            }
+        });
+    });
+
+    // Transform image
+    $('#transformBtn').on('click', function() {
+        transformImage();
+    });
+
+    // Get asset info
+    $('#getInfoBtn').on('click', function() {
+        getAssetInfo();
+    });
+
+    // Delete asset
+    $('#deleteBtn').on('click', function() {
+        deleteAsset();
+    });
+
+    // Drag and drop for images
+    setupDragAndDrop('#imageUploadArea', '#imageInput');
+    setupDragAndDrop('#videoUploadArea', '#videoInput');
+});
+
+function loadGallery() {
+    const resourceType = $('#resourceTypeFilter').val();
+
+    $('#galleryContent').html(`
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading assets...</p>
+        </div>
+    `);
+
+    $.ajax({
+        url: `/api/cloudinary/assets?resource_type=${resourceType}&max_results=20`,
+        method: 'GET',
+        success: function(response) {
+            displayGallery(response.data, resourceType);
+        },
+        error: function(xhr) {
+            const error = xhr.responseJSON?.error || 'Failed to load assets';
+            $('#galleryContent').html(`
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i> ${error}
+                </div>
+            `);
+        }
+    });
+}
+
+function displayGallery(assets, resourceType) {
+    if (assets.length === 0) {
+        $('#galleryContent').html(`
+            <div class="text-center text-muted">
+                <i class="fas fa-images fa-3x mb-3"></i>
+                <p>No ${resourceType}s found</p>
+            </div>
+        `);
+        return;
+    }
+
+    let html = '<div class="row">';
+    assets.forEach(asset => {
+        // Detect resource type berdasarkan format dan resource_type
+        let actualResourceType = asset.resource_type || 'image';
+
+        // Untuk file PDF, set sebagai 'raw' atau 'image' tergantung bagaimana Cloudinary menyimpannya
+        if (asset.format && asset.format.toLowerCase() === 'pdf') {
+            actualResourceType = 'raw'; // PDF biasanya disimpan sebagai 'raw' di Cloudinary
+        }
+
+        const isVideo = asset.resource_type === 'video';
+        const isPDF = asset.format && asset.format.toLowerCase() === 'pdf';
+
+        let mediaHtml;
+        if (isVideo) {
+            mediaHtml = `<video class="card-img-top" style="height: 200px; object-fit: cover;" controls>
+                           <source src="${asset.secure_url}" type="video/${asset.format}">
+                         </video>`;
+        } else if (isPDF) {
+            mediaHtml = `<div class="card-img-top d-flex align-items-center justify-content-center" style="height: 200px; background-color: #f8f9fa;">
+                           <i class="fas fa-file-pdf fa-4x text-danger"></i>
+                         </div>`;
+        } else {
+            mediaHtml = `<img src="${asset.secure_url}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="${asset.public_id}">`;
+        }
+
+        html += `
+            <div class="col-md-4 mb-3">
+                <div class="card asset-card">
+                    ${mediaHtml}
+                    <div class="card-body">
+                        <h6 class="card-title">${asset.public_id}</h6>
+                        <p class="card-text small text-muted">
+                            ${asset.format.toUpperCase()} • ${(asset.bytes / 1024).toFixed(1)} KB<br>
+                            ${asset.width || 'N/A'} × ${asset.height || 'N/A'}
+                        </p>
+                        <div class="btn-group w-100">
+                            <button class="btn btn-sm btn-outline-primary" onclick="copyToClipboard('${asset.secure_url}')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            ${!isPDF ? `<button class="btn btn-sm btn-outline-info" onclick="fillTransformForm('${asset.public_id}')">
+                                <i class="fas fa-magic"></i>
+                            </button>` : ''}
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteAssetDirect('${asset.public_id}', '${actualResourceType}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+
+    $('#galleryContent').html(html);
+}
+
+function uploadFile(type) {
+    const fileInput = $(`#${type}Input`)[0];
+    const file = fileInput.files[0];
+    const folder = $(`#${type}Folder`).val() || (type === 'image' ? 'uploads' : 'videos');
+    const spinner = $(`#${type}Spinner`);
+    const btn = $(`#upload${type.charAt(0).toUpperCase() + type.slice(1)}Btn`);
+
+    if (!file) {
+        showAlert('Please select a file', 'danger');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append(type, file);
+    formData.append('folder', folder);
+
+    spinner.removeClass('d-none');
+    btn.prop('disabled', true);
+
+    $.ajax({
+        url: `/api/cloudinary/upload-${type}`,
+        method: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+            showAlert(`${type.charAt(0).toUpperCase() + type.slice(1)} uploaded successfully!`, 'success');
+
+            // Reset form
+            fileInput.value = '';
+            $(`#${type}Folder`).val('');
+            btn.prop('disabled', true);
+
+            // Reload gallery if it's the current tab
+            if ($('#gallery-tab').is(':visible')) {
+                loadGallery();
+            }
+        },
+        error: function(xhr) {
+            const error = xhr.responseJSON?.error || `Failed to upload ${type}`;
+            showAlert(error, 'danger');
+        },
+        complete: function() {
+            spinner.addClass('d-none');
+            btn.prop('disabled', false);
+        }
+    });
+}
+
+function transformImage() {
+    const publicId = $('#transformPublicId').val();
+    const width = $('#transformWidth').val();
+    const height = $('#transformHeight').val();
+    const crop = $('#transformCrop').val();
+    const quality = $('#transformQuality').val();
+    const effect = $('#transformEffect').val();
+    const spinner = $('#transformSpinner');
+    const btn = $('#transformBtn');
+
+    if (!publicId) {
+        showAlert('Please enter a public ID', 'danger');
+        return;
+    }
+
+    spinner.removeClass('d-none');
+    btn.prop('disabled', true);
+
+    // Gunakan POST request dengan body untuk menghindari masalah URL encoding
+    const requestData = {
+        public_id: publicId
+    };
+
+    if (width) requestData.width = parseInt(width);
+    if (height) requestData.height = parseInt(height);
+    if (crop) requestData.crop = crop;
+    if (quality) requestData.quality = quality;
+    if (effect) requestData.effect = effect;
+
+    console.log('Transform request:', requestData);
+
+    $.ajax({
+        url: '/api/cloudinary/transform',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(requestData),
+        success: function(response) {
+            $('#transformedUrl').val(response.transformed_url);
+            $('#transformedImage').attr('src', response.transformed_url);
+            $('#transformResult').show();
+            showAlert('Image transformed successfully!', 'success');
+        },
+        error: function(xhr) {
+            console.error('Transform error:', xhr);
+            const error = xhr.responseJSON?.error || 'Failed to transform image';
+            showAlert(error, 'danger');
+        },
+        complete: function() {
+            spinner.addClass('d-none');
+            btn.prop('disabled', false);
+        }
+    });
+}
+
+function getAssetInfo() {
+    const publicId = $('#infoPublicId').val();
+    const resourceType = $('#infoResourceType').val();
+    const spinner = $('#infoSpinner');
+    const btn = $('#getInfoBtn');
+
+    if (!publicId) {
+        showAlert('Please enter a public ID', 'danger');
+        return;
+    }
+
+    spinner.removeClass('d-none');
+    btn.prop('disabled', true);
+
+    $.ajax({
+        url: `/api/cloudinary/asset/${publicId}?resource_type=${resourceType}`,
+        method: 'GET',
+        success: function(response) {
+            $('#assetInfoContent').text(JSON.stringify(response.data, null, 2));
+            $('#assetInfo').show();
+            showAlert('Asset info retrieved successfully!', 'success');
+        },
+        error: function(xhr) {
+            const error = xhr.responseJSON?.error || 'Failed to get asset info';
+            showAlert(error, 'danger');
+        },
+        complete: function() {
+            spinner.addClass('d-none');
+            btn.prop('disabled', false);
+        }
+    });
+}
+
+function deleteAsset() {
+    const publicId = $('#deletePublicId').val();
+    const resourceType = $('#deleteResourceType').val();
+
+    if (!publicId) {
+        showAlert('Please enter a public ID', 'danger');
+        return;
+    }
+
+    if (!confirm(`Are you sure you want to delete "${publicId}"?`)) {
+        return;
+    }
+
+    const spinner = $('#deleteSpinner');
+    const btn = $('#deleteBtn');
+
+    spinner.removeClass('d-none');
+    btn.prop('disabled', true);
+
+    $.ajax({
+        url: `/api/cloudinary/asset/${publicId}?resource_type=${resourceType}`,
+        method: 'DELETE',
+        success: function(response) {
+            showAlert('Asset deleted successfully!', 'success');
+            $('#deletePublicId').val('');
+
+            // Reload gallery if it's the current tab
+            if ($('#gallery-tab').is(':visible')) {
+                loadGallery();
+            }
+        },
+        error: function(xhr) {
+            const error = xhr.responseJSON?.error || 'Failed to delete asset';
+            showAlert(error, 'danger');
+        },
+        complete: function() {
+            spinner.addClass('d-none');
+            btn.prop('disabled', false);
+        }
+    });
+}
+
+function setupDragAndDrop(areaSelector, inputSelector) {
+    const area = $(areaSelector);
+    const input = $(inputSelector);
+
+    area.on('dragover', function(e) {
+        e.preventDefault();
+        area.addClass('dragover');
+    });
+
+    area.on('dragleave', function(e) {
+        e.preventDefault();
+        area.removeClass('dragover');
+    });
+
+    area.on('drop', function(e) {
+        e.preventDefault();
+        area.removeClass('dragover');
+
+        const files = e.originalEvent.dataTransfer.files;
+        if (files.length > 0) {
+            input[0].files = files;
+            input.trigger('change');
+        }
+    });
+
+    area.on('click', function() {
+        input.click();
+    });
+}
+
+function copyToClipboard(text) {
+    if (typeof text === 'string' && text.startsWith('#')) {
+        text = $(text).val();
+    }
+
+    navigator.clipboard.writeText(text).then(function() {
+        showAlert('Copied to clipboard!', 'success');
+    }).catch(function() {
+        showAlert('Failed to copy to clipboard', 'danger');
+    });
+}
+
+function fillTransformForm(publicId) {
+    $('#transformPublicId').val(publicId);
+
+    // Switch to transform tab
+    $('.list-group-item').removeClass('active');
+    $('.list-group-item[data-tab="transform"]').addClass('active');
+    $('.tab-content').hide();
+    $('#transform-tab').show();
+}
+
+function deleteAssetDirect(publicId, resourceType) {
+    if (!confirm(`Are you sure you want to delete "${publicId}"?`)) {
+        return;
+    }
+
+    console.log('Deleting asset:', publicId, resourceType);
+
+    // Gunakan POST request dengan body untuk menghindari masalah URL encoding
+    $.ajax({
+        url: '/api/cloudinary/delete-asset',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            public_id: publicId,
+            resource_type: resourceType
+        }),
+        success: function(response) {
+            showAlert('Asset deleted successfully!', 'success');
+
+            // Reload gallery
+            loadGallery();
+        },
+        error: function(xhr) {
+            console.error('Delete error:', xhr);
+            const error = xhr.responseJSON?.error || 'Failed to delete asset';
+            showAlert(error, 'danger');
+        }
+    });
+}
+
+function confirmDelete(publicId, resourceType) {
+    $('#deletePublicId').val(publicId);
+    $('#deleteResourceType').val(resourceType);
+
+    // Switch to manage tab
+    $('.list-group-item').removeClass('active');
+    $('.list-group-item[data-tab="manage"]').addClass('active');
+    $('.tab-content').hide();
+    $('#manage-tab').show();
+
+    // Scroll to delete section
+    $('html, body').animate({
+        scrollTop: $('#manage-tab').offset().top - 100
+    }, 500);
+}
+
+function showAlert(message, type) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    $('#alert-container').html(alertHtml);
+
+    // Auto dismiss after 5 seconds
+    setTimeout(() => {
+        $('.alert').alert('close');
+    }, 5000);
+}
+</script>
+{{end}}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.title}} - Cloudinary App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .card {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .alert {
+            border-radius: 0.375rem;
+        }
+        .form-control:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 0.375rem;
+            padding: 2rem;
+            text-align: center;
+            transition: border-color 0.15s ease-in-out;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            border-color: #007bff;
+        }
+        .upload-area.dragover {
+            border-color: #007bff;
+            background-color: #f8f9fa;
+        }
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 0.375rem;
+        }
+        .asset-card {
+            transition: transform 0.2s;
+        }
+        .asset-card:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    {{template "dashboard-content" .}}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    {{template "dashboard-scripts" .}}
+</body>
+</html>
